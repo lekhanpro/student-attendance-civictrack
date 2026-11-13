@@ -77,11 +77,16 @@
             <a href="#features" class="hover:text-emerald-600 transition-colors">3FV Verification</a>
             <a href="#how-it-works" class="hover:text-emerald-600 transition-colors">How It Works</a>
             <a href="#camera-access" class="hover:text-emerald-600 transition-colors">Live Camera Scan</a>
-            <a href="#accreditation" class="hover:text-emerald-600 transition-colors">NAAC Compliance</a>
+            <a href="synopsis.html" class="text-emerald-700 font-bold hover:text-emerald-800 transition-colors flex items-center space-x-1">
+              <span>📄 IEEE Synopsis</span>
+            </a>
           </nav>
 
           <!-- Launch Demo CTA Button -->
           <div class="flex items-center space-x-3">
+            <a href="CivicTrack_IEEE_Synopsis_Report.pdf" download class="btn-secondary text-xs sm:text-sm py-2 px-3.5 hidden sm:inline-flex items-center space-x-1.5">
+              <span>📥 IEEE PDF</span>
+            </a>
             <button onclick="launchDemoApp('student')" class="btn-secondary text-xs sm:text-sm py-2 px-3.5 hidden sm:inline-flex">
               <span>📷 Test Camera</span>
             </button>
@@ -130,6 +135,13 @@
                 </svg>
                 <span>Try Live Camera Scanner</span>
               </button>
+
+              <a href="CivicTrack_IEEE_Synopsis_Report.pdf" download class="btn-secondary w-full sm:w-auto text-sm sm:text-base py-3.5 px-6 border-slate-300 flex items-center justify-center space-x-2 bg-white hover:bg-slate-50">
+                <svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                </svg>
+                <span>Download IEEE PDF</span>
+              </a>
             </div>
 
             <!-- Trust Pills -->
@@ -507,10 +519,16 @@
             <button id="nav-logbook" onclick="switchView('logbook')" class="px-3 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100">
               Master Logbook
             </button>
+            <a href="synopsis.html" class="px-3 py-1.5 rounded-lg transition-colors hover:text-emerald-700 hover:bg-emerald-50 text-slate-600 font-semibold flex items-center space-x-1">
+              <span>📄 IEEE Report</span>
+            </a>
           </nav>
 
           <!-- Right Quick Action -->
           <div class="flex items-center space-x-2">
+            <a href="CivicTrack_IEEE_Synopsis_Report.pdf" download class="btn-secondary text-xs sm:text-sm py-2 px-3 hidden sm:inline-flex items-center space-x-1">
+              <span>📥 PDF</span>
+            </a>
             <button onclick="openCheckInModal()" class="btn-primary text-xs sm:text-sm py-2 px-3.5">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
