@@ -1,66 +1,70 @@
 # CivicTrack: Student Attendance & Impact Tracker for Community Projects
 
-A complete, production-grade web application and strategic framework for tracking, verifying, and reporting student attendance and field hours during **Community Service Projects**, **National Service Scheme (NSS)**, **Unnat Bharat Abhiyan (UBA)**, and university-accredited social internships.
+An interactive web demo for tracking, verifying and reporting student attendance and field hours during **Community Service Projects**, **National Service Scheme (NSS)**, **Unnat Bharat Abhiyan (UBA)**, and university social internships.
 
----
+Live demo: <https://student-attendance-civictrack.vercel.app>
 
-## 🌟 Key Highlights & Verification Pillars
+The people, projects and figures in the demo are sample data. Everything you do is stored in your own browser (`localStorage`); there is no backend, login or shared database.
 
-1. **Triple-Factor Field Verification (3FV):**
-   - **Dynamic Rolling TOTP QR Code:** Refreshed every 30 seconds at the supervisor's site station. Prevents circulating static QR photos.
-   - **Precision GPS Geofencing:** HTML5 browser geolocation verified against site perimeter (100m–250m). Automatically flags out-of-bounds attempts for faculty review.
-   - **Supervisor Attestation:** End-of-day task review and sign-off converting raw presence into verified academic service credits.
+## What it does
 
-2. **Multi-Role Perspectives (Interactive Switcher in Header):**
-   - 🎓 **Student Volunteer Mobile App:** One-tap scan, live GPS radar visualizer, session stopwatch, credit progress meter, and personal field ledger.
-   - 📱 **Field Supervisor Station (NGO / Village Head):** High-contrast dynamic QR generator with countdown bar, real-time on-site volunteer roster, and one-click approvals.
-   - 👨‍🏫 **Faculty Coordinator Audit Center:** Anomaly detection queue for geofence breaches, student credit completion matrix, and 1-click batch approvals.
-   - 📊 **Institutional Admin & Compliance:** Master KPI analytics, CSV export, and official NAAC-compliant Service Learning Transcript generator.
+**Triple-Factor Field Verification (3FV)**
 
----
+- **Rolling QR token:** the supervisor station shows a QR code whose token changes every 30 seconds (HMAC-SHA-1 with RFC 6238 time steps). Check-in accepts only the current token and the one before it.
+- **GPS geofence:** the distance to the project site is computed with the haversine formula, from the browser's location or from a simulation slider. Each project has its own radius (90 m to 250 m). Check-ins outside it are flagged for faculty review.
+- **Photo proof and sign-off:** a student can attach a camera snapshot to the running session. Hours count towards the student's total only after a supervisor or coordinator approves them.
 
-## 🚀 How to Run the Website Demo
+**Four perspectives, switchable in the header**
 
-This application is built with zero external runtime dependencies. It runs instantly on any browser or local network.
+- **Student Volunteer:** check-in, geofence radar, session stopwatch, credit progress and personal logbook.
+- **Field Supervisor:** rolling QR code, roster of volunteers on site, sign-off.
+- **Faculty Coordinator:** review queue for flagged check-ins, batch approval, credit matrix.
+- **Institutional Admin:** dashboard, master logbook, CSV export and a printable service learning transcript.
 
-### Option 1: Direct File Launch (No terminal required)
-Double-click `index.html` or open it directly in Google Chrome, Microsoft Edge, Firefox, or Safari:
-```text
-file:///D:/Student%20Attendance/index.html
-```
+## Run it
 
-### Option 2: Run with Native Node.js HTTP Server
-Run the built-in server script using Node.js:
-```powershell
+Open `index.html` in a browser, or use the included server (Node.js, no packages to install):
+
+```sh
 node server.js
 ```
-Then open your browser at:
-```text
-http://localhost:3000
+
+Then open <http://localhost:5173>. Set `PORT` to use another port; if the port is taken, the server tries the next one.
+
+Browsers allow camera and location access only on `https://`, `localhost` and, depending on the browser, local files.
+
+## Test it
+
+```sh
+node --test
 ```
 
----
+The tests use Node's built-in runner. They cover the token, QR, distance and CSV code, the attendance rules and the server.
 
-## 📂 Project Architecture
+## Change it
 
-```text
-D:\Student Attendance\
-│
-├── index.html            # Main Single-Page Web Application (Semantic HTML5)
-├── server.js             # Native Node.js HTTP static server
-├── README.md             # Documentation, user guide & feature reference
-│
-├── css/
-│   └── styles.css        # Tailored design system, animations & print stylesheet
-│
-└── js/
-    ├── data.js           # Seed database (4 community projects, 6 students, 12 sessions)
-    └── app.js            # Reactive controller, GPS distance radar, TOTP timer & exports
+There is no build step for HTML or JavaScript. After you add or remove Tailwind classes in `index.html` or `js/`, regenerate the stylesheet (CI checks that it is current):
+
+```sh
+npx tailwindcss@3.4.19 -i css/tailwind.src.css -o css/tailwind.css --minify
 ```
 
----
+```text
+index.html                 Landing page and demo application
+js/core.js                 Tokens, QR code, distance, hours, CSV (no DOM access)
+js/data.js                 Sample data (4 projects, 6 students) and localStorage
+js/app.js                  Views, camera, location and attendance workflow
+css/styles.css             Design system, animations and print styles
+css/tailwind.css           Generated utility classes for index.html
+css/tailwind-offline.css   Utility classes for synopsis.html
+server.js                  Static file server
+tests/                     Tests
+synopsis.html / .tex       Synopsis report, also as CivicTrack_IEEE_Synopsis_Report.pdf
+```
 
-## 📋 Comprehensive Strategic Plan Artifact
+## Limits
 
-For detailed architectural specifications, stakeholder user journeys, data schemas, and university accreditation workflows (NAAC Criterion 3.6), refer to the strategic plan document:
-- [community_project_attendance_plan.md](file:///C:/Users/lekhan%20hr/.gemini/antigravity/brain/56b4d9e6-bb55-4859-a3e4-6591b067665d/community_project_attendance_plan.md)
+- The token key ships with the page and all checks run in the browser. That shows the workflow; it does not stop a determined student. A real deployment needs a server that holds one key per site and verifies tokens, locations and approvals.
+- Reading the QR code from the camera uses the browser's [BarcodeDetector](https://developer.mozilla.org/en-US/docs/Web/API/BarcodeDetector) and is available only where the browser has it. Elsewhere, type the token.
+- "Regenerate QR" switches the current page to a new random key, so codes from other devices stop matching until you reload.
+- Web fonts and the sample photos load from Google Fonts and Unsplash. The app works without them.

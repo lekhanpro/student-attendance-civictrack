@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interactive demo of field attendance for student community projects: rolling QR tokens, GPS geofencing, photo proof and supervisor sign-off.">
   <title>CivicTrack | Student Attendance for Community Projects</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/><path d='M22 21v-2a4 4 0 0 0-3-3.87'/><path d='M16 3.13a4 4 0 0 1 0 7.75'/></svg>">
   
@@ -11,34 +12,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            primary: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              200: '#a7f3d0',
-              300: '#6ee7b7',
-              400: '#34d399',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-              800: '#065f46',
-              900: '#064e3b',
-            }
-          }
-        }
-      }
-    }
-  </script>
-
-  <!-- Offline Tailwind Utilities Fallback & Custom Styles -->
-  <link rel="stylesheet" href="css/tailwind-offline.css">
+  <!-- Styles. tailwind.css is generated (see README) and must load last. -->
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/tailwind.css">
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col font-['Plus_Jakarta_Sans',sans-serif]">
 
@@ -53,7 +29,7 @@
         <div class="flex items-center justify-between h-20">
           
           <!-- Brand Logo -->
-          <div class="flex items-center space-x-3 cursor-pointer" onclick="goToLandingHome()">
+          <button type="button" aria-label="CivicTrack home" class="flex items-center space-x-3 text-left" onclick="goToLandingHome()">
             <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-600/20">
               <svg class="w-7 h-7 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" />
@@ -68,12 +44,12 @@
                   NAAC &bull; UGC
                 </span>
               </div>
-              <p class="text-xs text-slate-500 hidden sm:block">Community Service Attendance & Impact Intelligence</p>
+              <p class="text-xs text-slate-500 hidden sm:block xl:hidden">Community Service Attendance & Impact Intelligence</p>
             </div>
-          </div>
+          </button>
 
           <!-- Nav Links -->
-          <nav class="hidden lg:flex items-center space-x-6 text-sm font-semibold text-slate-600">
+          <nav aria-label="Sections" class="hidden xl:flex items-center space-x-6 text-sm font-semibold text-slate-600 whitespace-nowrap">
             <a href="#features" class="hover:text-emerald-600 transition-colors">3FV Verification</a>
             <a href="#how-it-works" class="hover:text-emerald-600 transition-colors">How It Works</a>
             <a href="#camera-access" class="hover:text-emerald-600 transition-colors">Live Camera Scan</a>
@@ -83,7 +59,7 @@
           </nav>
 
           <!-- Launch Demo CTA Button -->
-          <div class="flex items-center space-x-3">
+          <div class="flex items-center space-x-3 xl:whitespace-nowrap">
             <a href="CivicTrack_IEEE_Synopsis_Report.pdf" download class="btn-secondary text-xs sm:text-sm py-2 px-3.5 hidden sm:inline-flex items-center space-x-1.5">
               <span>📥 IEEE PDF</span>
             </a>
@@ -253,6 +229,7 @@
             <p class="text-xs font-semibold text-slate-500 mt-1 uppercase tracking-wider">Rolling QR Lifespan</p>
           </div>
         </div>
+        <p class="text-xs text-slate-500 text-center mt-6">Figures come from the demo dataset and the synopsis report. They are not measurements from a live deployment.</p>
       </div>
     </section>
 
@@ -460,23 +437,25 @@
           </span>
         </div>
         <div class="flex items-center space-x-3 text-emerald-100 text-[11px]">
-          <span id="header-date" class="font-mono font-medium">Nov 13, 2026</span>
+          <button onclick="resetDemoData()" class="underline hover:text-white">Reset demo data</button>
           <span class="text-emerald-400">&bull;</span>
+          <span id="header-date" class="font-mono font-medium hidden sm:inline">Nov 13, 2026</span>
+          <span class="text-emerald-400 hidden sm:inline">&bull;</span>
           <span class="flex items-center space-x-1">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Field GPS: Online (±5m)</span>
+            <span id="gps-status">Field GPS: Simulated</span>
           </span>
         </div>
       </div>
     </div>
 
     <!-- Primary Header & Navigation Bar -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-sm no-print">
+    <header class="lg:sticky lg:top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-sm no-print">
       <div class="container-max">
-        <div class="flex items-center justify-between h-16">
+        <div class="flex flex-wrap xl:flex-nowrap items-center justify-between gap-x-3 py-3 xl:py-0 xl:h-16">
           
           <!-- Brand Identity -->
-          <div class="flex items-center space-x-3 cursor-pointer" onclick="switchView('overview')">
+          <button type="button" aria-label="CivicTrack home" class="flex items-center space-x-3 text-left" onclick="switchView('overview')">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-600/20">
               <svg class="w-6 h-6 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" />
@@ -487,45 +466,45 @@
                 <span class="font-extrabold text-xl tracking-tight text-slate-900 font-['Outfit',sans-serif]">
                   Civic<span class="text-emerald-600">Track</span>
                 </span>
-                <span class="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="xl:hidden text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                   Demo
                 </span>
               </div>
-              <p class="text-[11px] text-slate-500 hidden sm:block -mt-0.5">
+              <p class="text-[11px] text-slate-500 hidden sm:block xl:hidden -mt-0.5">
                 Community Project Attendance & Hours Ledger
               </p>
             </div>
-          </div>
+          </button>
 
           <!-- Navigation Tabs -->
-          <nav class="hidden md:flex items-center space-x-1 text-sm font-medium text-slate-600">
-            <button id="nav-overview" onclick="switchView('overview')" class="px-3 py-1.5 rounded-lg transition-colors font-semibold text-emerald-700 bg-emerald-50">
+          <nav aria-label="Demo views" class="order-last xl:order-none w-full xl:w-auto mt-2 xl:mt-0 flex items-center space-x-1 overflow-x-auto whitespace-nowrap text-sm xl:text-[13px] font-medium text-slate-600">
+            <button id="nav-overview" onclick="switchView('overview')" class="px-3 xl:px-2 py-1.5 rounded-lg transition-colors font-semibold text-emerald-700 bg-emerald-50">
               Dashboard
             </button>
-            <button id="nav-student" onclick="switchView('student')" class="px-3 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100 flex items-center space-x-1.5">
+            <button id="nav-student" onclick="switchView('student')" class="px-3 xl:px-2 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100 flex items-center space-x-1.5">
               <span>Student App</span>
               <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             </button>
-            <button id="nav-supervisor" onclick="switchView('supervisor')" class="px-3 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100">
+            <button id="nav-supervisor" onclick="switchView('supervisor')" class="px-3 xl:px-2 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100">
               Supervisor Station
             </button>
-            <button id="nav-coordinator" onclick="switchView('coordinator')" class="px-3 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100 flex items-center space-x-1.5">
+            <button id="nav-coordinator" onclick="switchView('coordinator')" class="px-3 xl:px-2 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100 flex items-center space-x-1.5">
               <span>Faculty Audit</span>
               <span id="nav-flagged-badge" class="px-1.5 py-0.2 text-[10px] bg-rose-100 text-rose-700 font-bold rounded-full">1</span>
             </button>
-            <button id="nav-projects" onclick="switchView('projects')" class="px-3 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100">
+            <button id="nav-projects" onclick="switchView('projects')" class="px-3 xl:px-2 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100">
               Projects
             </button>
-            <button id="nav-logbook" onclick="switchView('logbook')" class="px-3 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100">
+            <button id="nav-logbook" onclick="switchView('logbook')" class="px-3 xl:px-2 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100">
               Master Logbook
             </button>
-            <a href="synopsis.html" class="px-3 py-1.5 rounded-lg transition-colors hover:text-emerald-700 hover:bg-emerald-50 text-slate-600 font-semibold flex items-center space-x-1">
+            <a href="synopsis.html" class="px-3 xl:px-2 py-1.5 rounded-lg transition-colors hover:text-emerald-700 hover:bg-emerald-50 text-slate-600 font-semibold flex items-center space-x-1">
               <span>📄 IEEE Report</span>
             </a>
           </nav>
 
           <!-- Right Quick Action -->
-          <div class="flex items-center space-x-2">
+          <div class="flex items-center space-x-2 whitespace-nowrap">
             <a href="CivicTrack_IEEE_Synopsis_Report.pdf" download class="btn-secondary text-xs sm:text-sm py-2 px-3 hidden sm:inline-flex items-center space-x-1">
               <span>📥 PDF</span>
             </a>
@@ -533,7 +512,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
               </svg>
-              <span>Simulate Check-In</span>
+              <span><span class="hidden sm:inline">Simulate </span>Check-In</span>
             </button>
           </div>
         </div>
@@ -668,7 +647,7 @@
                 <span id="metric-pending-reviews" class="text-3xl font-extrabold text-slate-900 font-['Outfit',sans-serif]">2</span>
                 <span class="text-xs font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">Need Action</span>
               </div>
-              <p class="mt-2 text-xs text-slate-500">1 geofence boundary warning</p>
+              <p id="metric-flagged-note" class="mt-2 text-xs text-slate-500">1 geofence boundary warning</p>
             </div>
           </div>
 
@@ -745,7 +724,7 @@
 
               <!-- Switch Student Profile Dropdown -->
               <div class="w-full sm:w-auto">
-                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Switch Student Profile:</label>
+                <label for="student-selector" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Switch Student Profile:</label>
                 <select id="student-selector" onchange="changeStudentProfile(this.value)" class="text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium w-full sm:w-48">
                   <!-- Dynamically populated -->
                 </select>
@@ -767,7 +746,7 @@
                   <div id="student-progress-bar" class="bg-gradient-to-r from-emerald-400 to-teal-300 h-full rounded-full transition-all duration-500" style="width: 81%;"></div>
                 </div>
               </div>
-              <p class="text-[11px] text-slate-300 mt-4">
+              <p id="student-hours-remaining" class="text-[11px] text-slate-300 mt-4">
                 ✨ Only 11.5 hours remaining to unlock your University Social Service Certificate.
               </p>
             </div>
@@ -783,7 +762,7 @@
                   <h3 class="text-base font-bold text-slate-900 font-['Outfit',sans-serif]">GPS Geofence Radar</h3>
                   <p class="text-xs text-slate-500">Real-time distance to project site coordinates</p>
                 </div>
-                <span id="geofence-status-pill" class="badge badge-verified">
+                <span id="geofence-status-pill" role="status" class="badge badge-verified">
                   ● Inside Site Boundary
                 </span>
               </div>
@@ -816,12 +795,15 @@
                   <span class="font-bold text-slate-700">Simulate Distance from Site Center:</span>
                   <span id="slider-distance-display" class="font-mono font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">38 meters</span>
                 </div>
-                <input type="range" id="geofence-slider" min="10" max="450" value="38" oninput="updateGeofenceSimulation(this.value)" class="w-full accent-emerald-600 cursor-pointer">
+                <input type="range" id="geofence-slider" aria-label="Simulated distance from site center in meters" min="0" max="450" value="38" oninput="updateGeofenceSimulation(this.value)" class="w-full accent-emerald-600 cursor-pointer">
                 <div class="flex justify-between text-[10px] text-slate-500 font-medium">
                   <span>0m (At Hub)</span>
-                  <span class="text-emerald-700 font-bold">150m (Site Perimeter)</span>
+                  <span id="slider-perimeter-label" class="text-emerald-700 font-bold">150m (Site Perimeter)</span>
                   <span class="text-rose-600 font-bold">450m (Out of Bounds)</span>
                 </div>
+                <button onclick="measureDeviceDistance()" class="btn-secondary w-full text-xs py-2 px-3">
+                  <span>Use My Real GPS Location</span>
+                </button>
               </div>
             </div>
 
@@ -891,11 +873,12 @@
 
                 <!-- Token Bar -->
                 <div class="flex items-center space-x-2 pt-1">
-                  <input type="text" id="manual-token-input" placeholder="Or enter token: CKT-9281-VLG" value="CKT-9281-VLG" class="flex-1 text-xs border border-slate-300 rounded-lg p-2.5 font-mono uppercase">
+                  <input type="text" id="manual-token-input" aria-label="Station token" aria-describedby="manual-token-hint" autocomplete="off" placeholder="CKT-0000-VLG" value="" class="flex-1 min-w-0 text-xs border border-slate-300 rounded-lg p-2.5 font-mono uppercase">
                   <button onclick="handleStudentScanToken()" class="btn-primary text-xs py-2.5 px-4 whitespace-nowrap">
                     <span>Scan & Check-In</span>
                   </button>
                 </div>
+                <p id="manual-token-hint" class="text-[11px] text-slate-500">Demo shortcut: the station's current token is filled in for you. It changes every 30 seconds.</p>
               </div>
 
               <!-- Active Check-In Session Card -->
@@ -910,12 +893,12 @@
                   </span>
                 </div>
                 <p class="text-[11px] text-emerald-700 leading-snug">
-                  Checked in at <strong>09:05 AM</strong> &bull; Task: <strong>Computer Lab Instruction</strong>
+                  Checked in at <strong id="session-start-time">09:05 AM</strong> &bull; Task: <strong id="session-task">Computer Lab Teaching</strong>
                 </p>
                 <!-- Captured proof photo preview (if taken) -->
                 <div id="captured-proof-preview" class="hidden flex items-center space-x-3 p-2 bg-white rounded-lg border border-emerald-200">
-                  <img id="captured-proof-img" src="" alt="Proof" class="w-10 h-10 rounded object-cover border border-slate-200">
-                  <span class="text-[10px] text-emerald-800 font-semibold">Live Camera Proof Attached ✓</span>
+                  <img id="captured-proof-img" alt="Photo proof for this session" class="w-10 h-10 rounded object-cover border border-slate-200">
+                  <span id="captured-proof-label" class="text-[10px] text-emerald-800 font-semibold">Live Camera Proof Attached ✓</span>
                 </div>
                 <div class="flex items-center space-x-2 pt-1">
                   <button onclick="handleCheckOutCurrentStudent()" class="btn-secondary text-xs py-1.5 px-3 w-full border-emerald-300 text-emerald-800 hover:bg-emerald-100 font-bold">
@@ -972,7 +955,7 @@
                 <span>Field Station Terminal</span>
               </div>
               <h2 id="supervisor-site-name" class="text-2xl font-extrabold text-white font-['Outfit',sans-serif]">
-                Chandapura Govt School Field Station
+                Chandapura Govt High School Campus Field Station
               </h2>
               <p id="supervisor-contact-info" class="text-xs text-teal-200">
                 Supervisor: <strong>Ramesh Kulkarni</strong> (Village Development Officer) &bull; Geofence: 150m
@@ -1002,41 +985,11 @@
                 <p class="text-xs text-slate-500">Token expires automatically every 30 seconds</p>
               </div>
 
-              <!-- Simulated SVG QR Code Matrix -->
+              <!-- QR code of the current token, drawn by js/app.js -->
               <div class="p-4 bg-white rounded-2xl border-2 border-slate-900 shadow-lg relative glow-emerald">
-                <svg id="supervisor-qr-svg" class="w-48 h-48" viewBox="0 0 100 100" fill="currentColor">
-                  <rect x="5" y="5" width="25" height="25" rx="3" fill="#0f172a" />
-                  <rect x="9" y="9" width="17" height="17" rx="1" fill="#ffffff" />
-                  <rect x="13" y="13" width="9" height="9" fill="#059669" />
-
-                  <rect x="70" y="5" width="25" height="25" rx="3" fill="#0f172a" />
-                  <rect x="74" y="9" width="17" height="17" rx="1" fill="#ffffff" />
-                  <rect x="78" y="13" width="9" height="9" fill="#059669" />
-
-                  <rect x="5" y="70" width="25" height="25" rx="3" fill="#0f172a" />
-                  <rect x="9" y="74" width="17" height="17" rx="1" fill="#ffffff" />
-                  <rect x="13" y="78" width="9" height="9" fill="#059669" />
-
-                  <rect x="35" y="10" width="6" height="6" fill="#0f172a" />
-                  <rect x="45" y="15" width="6" height="6" fill="#0f172a" />
-                  <rect x="55" y="10" width="6" height="6" fill="#059669" />
-                  <rect x="35" y="25" width="6" height="6" fill="#0f172a" />
-                  <rect x="50" y="25" width="6" height="6" fill="#0f172a" />
-                  
-                  <rect x="10" y="38" width="6" height="6" fill="#0f172a" />
-                  <rect x="25" y="42" width="6" height="6" fill="#059669" />
-                  <rect x="40" y="40" width="8" height="8" fill="#0f172a" />
-                  <rect x="55" y="42" width="6" height="6" fill="#0f172a" />
-                  <rect x="70" y="38" width="6" height="6" fill="#0f172a" />
-                  <rect x="85" y="42" width="6" height="6" fill="#059669" />
-
-                  <rect x="38" y="55" width="6" height="6" fill="#059669" />
-                  <rect x="50" y="58" width="6" height="6" fill="#0f172a" />
-                  <rect x="62" y="55" width="6" height="6" fill="#0f172a" />
-                  <rect x="75" y="65" width="6" height="6" fill="#0f172a" />
-                  <rect x="45" y="75" width="8" height="8" fill="#059669" />
-                  <rect x="60" y="78" width="6" height="6" fill="#0f172a" />
-                  <rect x="80" y="80" width="8" height="8" fill="#0f172a" />
+                <svg id="supervisor-qr-svg" class="w-48 h-48" viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR code for the current station token">
+                  <rect width="29" height="29" fill="#ffffff" />
+                  <path id="supervisor-qr-path" d="" fill="#0f172a" />
                 </svg>
               </div>
 
@@ -1044,7 +997,7 @@
               <div class="w-full space-y-2">
                 <div class="flex items-center justify-between text-xs">
                   <span class="text-slate-400 font-mono">Token:</span>
-                  <span id="supervisor-token-text" class="font-mono font-extrabold text-sm text-slate-900 bg-slate-100 px-2 py-0.5 rounded">CKT-9281-VLG</span>
+                  <span id="supervisor-token-text" class="font-mono font-extrabold text-sm text-slate-900 bg-slate-100 px-2 py-0.5 rounded">&nbsp;</span>
                 </div>
                 <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
                   <div id="qr-countdown-bar" class="bg-emerald-600 h-full rounded-full transition-all duration-1000" style="width: 75%;"></div>
@@ -1061,7 +1014,7 @@
                 <div class="flex items-center justify-between">
                   <div>
                     <h3 class="text-base font-bold text-slate-900 font-['Outfit',sans-serif]">Volunteers Currently On Site</h3>
-                    <p class="text-xs text-slate-500">Live roster verified inside the geofence perimeter</p>
+                    <p class="text-xs text-slate-500">Live roster of open sessions at this site</p>
                   </div>
                   <span id="supervisor-active-count" class="badge badge-verified">
                     3 Volunteers Active
@@ -1112,7 +1065,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
                 <h3 class="text-base font-bold text-slate-900 font-['Outfit',sans-serif]">Flagged Geofence Discrepancies</h3>
               </div>
-              <span class="badge badge-flagged">1 Anomaly Detected</span>
+              <span id="coordinator-anomaly-count" class="badge badge-flagged whitespace-nowrap">1 Anomaly Detected</span>
             </div>
             <p class="text-xs text-slate-500">
               Sessions marked beyond the designated geofence radius require faculty justification before service hours can be counted towards student transcripts.
@@ -1130,7 +1083,7 @@
                 <h3 class="text-base font-bold text-slate-900 font-['Outfit',sans-serif]">Departmental Student Credit Matrix</h3>
                 <p class="text-xs text-slate-500">Real-time tracking of community credit requirements</p>
               </div>
-              <input type="text" id="coordinator-search-input" oninput="filterCoordinatorStudents(this.value)" placeholder="Search by name or roll number..." class="text-xs border border-slate-300 rounded-lg p-2 w-full sm:w-64">
+              <input type="search" id="coordinator-search-input" aria-label="Search students by name, roll number or department" oninput="filterCoordinatorStudents(this.value)" placeholder="Search by name or roll number..." class="text-xs border border-slate-300 rounded-lg p-2 w-full sm:w-64">
             </div>
 
             <div class="overflow-x-auto">
@@ -1185,7 +1138,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 class="text-xl font-bold text-slate-900 font-['Outfit',sans-serif]">Master Attendance Register</h2>
-              <p class="text-xs text-slate-500">Immutable field audit log with GPS coordinates and supervisor attestations</p>
+              <p class="text-xs text-slate-500">Field audit log with distance from site and supervisor attestations</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="exportCSV()" class="btn-secondary text-xs py-2 px-3">
@@ -1203,7 +1156,7 @@
           <!-- Filter Controls Bar -->
           <div class="card-base p-4 flex flex-wrap items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-3">
-              <select id="logbook-project-filter" onchange="applyLogbookFilters()" class="text-xs border border-slate-300 rounded-lg p-2 font-medium bg-slate-50">
+              <select id="logbook-project-filter" aria-label="Filter by project" onchange="applyLogbookFilters()" class="text-xs border border-slate-300 rounded-lg p-2 font-medium bg-slate-50">
                 <option value="all">All Community Projects</option>
                 <option value="proj-1">Rural Digital Literacy</option>
                 <option value="proj-2">Green Canopy Urban Reforestation</option>
@@ -1211,16 +1164,17 @@
                 <option value="proj-4">Elderly Care Outreach</option>
               </select>
 
-              <select id="logbook-status-filter" onchange="applyLogbookFilters()" class="text-xs border border-slate-300 rounded-lg p-2 font-medium bg-slate-50">
+              <select id="logbook-status-filter" aria-label="Filter by verification status" onchange="applyLogbookFilters()" class="text-xs border border-slate-300 rounded-lg p-2 font-medium bg-slate-50">
                 <option value="all">All Verification Statuses</option>
                 <option value="verified">Verified Only</option>
                 <option value="pending">Pending Review</option>
                 <option value="flagged">Flagged Out-of-Bounds</option>
+                <option value="rejected">Rejected</option>
               </select>
             </div>
 
             <div class="w-full sm:w-auto">
-              <input type="text" id="logbook-search-input" oninput="applyLogbookFilters()" placeholder="Filter by student name..." class="text-xs border border-slate-300 rounded-lg p-2 w-full sm:w-60">
+              <input type="search" id="logbook-search-input" aria-label="Filter by student name, roll number or task" oninput="applyLogbookFilters()" placeholder="Filter by student name..." class="text-xs border border-slate-300 rounded-lg p-2 w-full sm:w-60">
             </div>
           </div>
 
@@ -1256,49 +1210,49 @@
   <!-- MODAL: SIMULATE NEW FIELD CHECK-IN -->
   <!-- ========================================== -->
   <div id="modal-check-in" class="modal-overlay">
-    <div class="modal-content p-6 space-y-6">
+    <div class="modal-content p-6 space-y-6" role="dialog" aria-modal="true" aria-labelledby="modal-check-in-title" tabindex="-1">
       <div class="flex items-center justify-between border-b border-slate-200 pb-4">
         <div>
-          <h3 class="text-lg font-bold text-slate-900 font-['Outfit',sans-serif]">Simulate Field Check-In</h3>
+          <h3 id="modal-check-in-title" class="text-lg font-bold text-slate-900 font-['Outfit',sans-serif]">Simulate Field Check-In</h3>
           <p class="text-xs text-slate-500">Record a new student attendance session</p>
         </div>
-        <button onclick="closeModal('modal-check-in')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+        <button onclick="closeModal('modal-check-in')" aria-label="Close" class="text-slate-500 hover:text-slate-600 text-lg font-bold">&times;</button>
       </div>
 
       <form id="check-in-form" onsubmit="handleFormCheckIn(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Select Student:</label>
+          <label for="modal-student-select" class="block text-xs font-bold text-slate-700 mb-1">Select Student:</label>
           <select id="modal-student-select" required class="w-full text-xs border border-slate-300 rounded-lg p-2.5">
             <!-- Populated -->
           </select>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Select Community Project:</label>
-          <select id="modal-project-select" required class="w-full text-xs border border-slate-300 rounded-lg p-2.5">
+          <label for="modal-project-select" class="block text-xs font-bold text-slate-700 mb-1">Select Community Project:</label>
+          <select id="modal-project-select" onchange="updateModalBoundaryHint()" required class="w-full text-xs border border-slate-300 rounded-lg p-2.5">
             <!-- Populated -->
           </select>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Simulated Distance from Site (m):</label>
+            <label for="modal-distance-input" class="block text-xs font-bold text-slate-700 mb-1">Simulated Distance from Site (m):</label>
             <input type="number" id="modal-distance-input" value="45" min="5" max="500" required class="w-full text-xs border border-slate-300 rounded-lg p-2.5 font-mono">
-            <span class="text-[10px] text-slate-400">Under 150m is inside boundary</span>
+            <span id="modal-boundary-hint" class="text-[10px] text-slate-500">Up to 150m is inside the boundary</span>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Service Hours Earned:</label>
+            <label for="modal-hours-input" class="block text-xs font-bold text-slate-700 mb-1">Service Hours Earned:</label>
             <input type="number" id="modal-hours-input" value="4.0" step="0.5" min="1" max="10" required class="w-full text-xs border border-slate-300 rounded-lg p-2.5 font-mono">
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Task Category:</label>
+          <label for="modal-task-input" class="block text-xs font-bold text-slate-700 mb-1">Task Category:</label>
           <input type="text" id="modal-task-input" value="Community Field Work & Survey" required class="w-full text-xs border border-slate-300 rounded-lg p-2.5">
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Activity Notes / Summary of Work:</label>
+          <label for="modal-notes-input" class="block text-xs font-bold text-slate-700 mb-1">Activity Notes / Summary of Work:</label>
           <textarea id="modal-notes-input" rows="2" class="w-full text-xs border border-slate-300 rounded-lg p-2.5" placeholder="Brief summary of tasks performed..."></textarea>
         </div>
 
@@ -1314,17 +1268,17 @@
   <!-- MODAL: OFFICIAL NAAC CERTIFIED TRANSCRIPT -->
   <!-- ========================================== -->
   <div id="modal-transcript" class="modal-overlay">
-    <div class="modal-content max-w-2xl p-8 space-y-6 bg-white">
+    <div class="modal-content max-w-2xl p-4 sm:p-8 space-y-6 bg-white" role="dialog" aria-modal="true" aria-label="Service learning transcript" tabindex="-1">
       <div class="flex items-center justify-between pb-4 border-b border-slate-200 no-print">
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Official Accreditation Document</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Service Learning Transcript</span>
         <div class="flex items-center space-x-2">
           <button onclick="window.print()" class="btn-primary text-xs py-1.5 px-3">Print / Save as PDF</button>
-          <button onclick="closeModal('modal-transcript')" class="text-slate-400 hover:text-slate-600 text-lg font-bold ml-2">&times;</button>
+          <button onclick="closeModal('modal-transcript')" aria-label="Close" class="text-slate-500 hover:text-slate-600 text-lg font-bold ml-2">&times;</button>
         </div>
       </div>
 
       <!-- Printable Transcript Document Body -->
-      <div class="space-y-6 text-slate-900 border-2 border-slate-900 p-6 rounded-xl bg-slate-50/50">
+      <div class="space-y-6 text-slate-900 border-2 border-slate-900 p-4 sm:p-6 rounded-xl bg-slate-50/50">
         <div class="text-center space-y-1 border-b-2 border-slate-900 pb-4">
           <h2 class="text-xl font-extrabold font-['Outfit',sans-serif] uppercase tracking-wide">
             State Technological University & Affiliated Colleges
@@ -1348,16 +1302,17 @@
           </div>
           <div>
             <p class="text-slate-500">Department / Branch:</p>
-            <p class="font-medium">Computer Science & Engineering</p>
+            <p id="transcript-department" class="font-medium">Computer Science & Engineering</p>
           </div>
           <div>
             <p class="text-slate-500">Assigned Project:</p>
-            <p class="font-medium">Rural Digital Literacy Drive (Chandapura)</p>
+            <p id="transcript-project" class="font-medium">Rural Digital Literacy Drive</p>
           </div>
         </div>
 
         <div class="space-y-2">
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800">Verified Service Hour Ledger</h4>
+          <div class="overflow-x-auto">
           <table class="w-full text-left text-xs border border-slate-300">
             <thead class="bg-slate-200 font-bold">
               <tr>
@@ -1370,50 +1325,52 @@
             <tbody>
               <tr>
                 <td class="p-2 border border-slate-300 font-medium">Field Service Hours</td>
-                <td class="p-2 border border-slate-300">60.0 Hours</td>
+                <td id="transcript-hours-required" class="p-2 border border-slate-300">60.0 Hours</td>
                 <td id="transcript-hours-earned" class="p-2 border border-slate-300 font-bold text-emerald-800">48.5 Hours</td>
-                <td class="p-2 border border-slate-300 font-bold text-emerald-700">81% Satisfied</td>
+                <td id="transcript-hours-compliance" class="p-2 border border-slate-300 font-bold text-amber-700">81% Satisfied</td>
               </tr>
               <tr>
                 <td class="p-2 border border-slate-300 font-medium">GPS Geofence Compliance</td>
                 <td class="p-2 border border-slate-300">&gt; 90% in perimeter</td>
-                <td class="p-2 border border-slate-300 font-bold">100% Inside Hub</td>
-                <td class="p-2 border border-slate-300 font-bold text-emerald-700">Passed</td>
+                <td id="transcript-geofence" class="p-2 border border-slate-300 font-bold">1 of 1 sessions (100%)</td>
+                <td id="transcript-geofence-compliance" class="p-2 border border-slate-300 font-bold text-emerald-700">Passed</td>
               </tr>
               <tr>
                 <td class="p-2 border border-slate-300 font-medium">Supervisor Sign-offs</td>
                 <td class="p-2 border border-slate-300">Mandatory</td>
-                <td class="p-2 border border-slate-300 font-bold">Attested by VDO</td>
-                <td class="p-2 border border-slate-300 font-bold text-emerald-700">Verified</td>
+                <td id="transcript-signoffs" class="p-2 border border-slate-300 font-bold">1 of 1 sessions</td>
+                <td id="transcript-signoffs-compliance" class="p-2 border border-slate-300 font-bold text-emerald-700">Verified</td>
               </tr>
             </tbody>
           </table>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-8 pt-8 border-t border-slate-300 text-center text-xs">
           <div>
             <div class="h-10 border-b border-dashed border-slate-400"></div>
-            <p class="font-bold text-slate-800 mt-2">Mr. Ramesh Kulkarni</p>
-            <p class="text-[10px] text-slate-500">Field Supervisor & Village Development Officer</p>
+            <p id="transcript-supervisor-name" class="font-bold text-slate-800 mt-2">Ramesh Kulkarni</p>
+            <p id="transcript-supervisor-role" class="text-[10px] text-slate-500">Field Supervisor & Village Development Officer</p>
           </div>
           <div>
             <div class="h-10 border-b border-dashed border-slate-400"></div>
-            <p class="font-bold text-slate-800 mt-2">Dr. Ananya Sharma</p>
+            <p id="transcript-faculty-name" class="font-bold text-slate-800 mt-2">Dr. Ananya Sharma</p>
             <p class="text-[10px] text-slate-500">Faculty Coordinator, Community Service</p>
           </div>
         </div>
 
-        <div class="text-[10px] text-slate-400 text-center font-mono pt-2">
-          Cryptographic Verification Hash: 9f82-a31c-77eb-4401-cc82 &bull; Generated via CivicTrack 3FV Engine
+        <div class="text-[10px] text-slate-500 text-center font-mono pt-2">
+          Verification Hash (SHA-256, 128-bit): <span id="transcript-hash" class="break-all"></span> &bull; Sample generated from CivicTrack demo data
         </div>
       </div>
     </div>
   </div>
 
   <!-- Toast Notification Container -->
-  <div id="toast-container"></div>
+  <div id="toast-container" role="status" aria-live="polite"></div>
 
   <!-- Application Logic & Scripts -->
+  <script src="js/core.js"></script>
   <script src="js/data.js"></script>
   <script src="js/app.js"></script>
 </body>

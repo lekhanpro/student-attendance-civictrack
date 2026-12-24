@@ -111,8 +111,7 @@ const SEED_STUDENTS = [
     projectName: 'Rural Digital Literacy Drive',
     requiredHours: 60,
     completedHours: 48.5,
-    attendanceRate: 92,
-    activeSession: null
+    attendanceRate: 92
   },
   {
     id: 'std-2',
@@ -127,8 +126,7 @@ const SEED_STUDENTS = [
     projectName: 'Green Canopy Urban Reforestation',
     requiredHours: 40,
     completedHours: 36.0,
-    attendanceRate: 95,
-    activeSession: null
+    attendanceRate: 95
   },
   {
     id: 'std-3',
@@ -143,8 +141,7 @@ const SEED_STUDENTS = [
     projectName: 'Green Canopy Urban Reforestation',
     requiredHours: 40,
     completedHours: 28.0,
-    attendanceRate: 78,
-    activeSession: null
+    attendanceRate: 78
   },
   {
     id: 'std-4',
@@ -159,8 +156,7 @@ const SEED_STUDENTS = [
     projectName: 'Preventive Health & Child Nutrition',
     requiredHours: 50,
     completedHours: 50.0,
-    attendanceRate: 100,
-    activeSession: null
+    attendanceRate: 100
   },
   {
     id: 'std-5',
@@ -175,8 +171,7 @@ const SEED_STUDENTS = [
     projectName: 'Elderly Care & Community Food Security',
     requiredHours: 45,
     completedHours: 32.5,
-    attendanceRate: 85,
-    activeSession: null
+    attendanceRate: 85
   },
   {
     id: 'std-6',
@@ -191,9 +186,16 @@ const SEED_STUDENTS = [
     projectName: 'Rural Digital Literacy Drive',
     requiredHours: 60,
     completedHours: 54.0,
-    attendanceRate: 98,
-    activeSession: null
+    attendanceRate: 98
   }
+];
+
+// Volunteers who are on site when the demo starts. elapsedMs is turned into a
+// start time on every page load, so the demo always opens on a running shift.
+const SEED_SESSIONS = [
+  { studentId: 'std-1', projectId: 'proj-1', task: 'Computer Lab Teaching', elapsedMs: (3 * 3600 + 45 * 60 + 12) * 1000, distanceMeters: 38, proofPhoto: null },
+  { studentId: 'std-6', projectId: 'proj-1', task: 'Cyber Hygiene Survey', elapsedMs: (2 * 3600 + 20 * 60) * 1000, distanceMeters: 45, proofPhoto: null },
+  { studentId: 'std-2', projectId: 'proj-1', task: 'Network Equipment Setup', elapsedMs: (3600 + 10 * 60) * 1000, distanceMeters: 52, proofPhoto: null }
 ];
 
 const SEED_ATTENDANCE = [
@@ -338,53 +340,72 @@ const SEED_ATTENDANCE = [
 ];
 
 class DatabaseManager {
-  static getProjects() {
-    const data = localStorage.getItem(STORAGE_KEYS.PROJECTS);
-    if (!data) {
-      localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(SEED_PROJECTS));
-      return JSON.parse(JSON.stringify(SEED_PROJECTS));
+  /** Stored list, or a fresh copy of the seed if nothing usable is stored. */
+  static load(key, seed) {
+    try {
+      const data = JSON.parse(localStorage.getItem(key));
+      if (Array.isArray(data)) return data;
+    } catch (err) {
+      console.warn(`Could not read ${key}, using demo data:`, err);
     }
-    return JSON.parse(data);
+    DatabaseManager.save(key, seed);
+    return JSON.parse(JSON.stringify(seed));
+  }
+
+  /** Returns false if the browser refused to store it (private mode, quota). */
+  static save(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (err) {
+      console.warn(`Could not save ${key}:`, err);
+      return false;
+    }
+  }
+
+  static getProjects() {
+    return DatabaseManager.load(STORAGE_KEYS.PROJECTS, SEED_PROJECTS);
   }
 
   static getStudents() {
-    const data = localStorage.getItem(STORAGE_KEYS.STUDENTS);
-    if (!data) {
-      localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(SEED_STUDENTS));
-      return JSON.parse(JSON.stringify(SEED_STUDENTS));
-    }
-    return JSON.parse(data);
+    return DatabaseManager.load(STORAGE_KEYS.STUDENTS, SEED_STUDENTS);
   }
 
   static getAttendanceRecords() {
-    const data = localStorage.getItem(STORAGE_KEYS.ATTENDANCE);
-    if (!data) {
-      localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(SEED_ATTENDANCE));
-      return JSON.parse(JSON.stringify(SEED_ATTENDANCE));
-    }
-    return JSON.parse(data);
+    return DatabaseManager.load(STORAGE_KEYS.ATTENDANCE, SEED_ATTENDANCE);
+  }
+
+  static getSessions() {
+    return DatabaseManager.load(STORAGE_KEYS.SUPERVISOR_SESSIONS, SEED_SESSIONS);
   }
 
   static saveAttendance(records) {
-    localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(records));
+    return DatabaseManager.save(STORAGE_KEYS.ATTENDANCE, records);
   }
 
   static saveStudents(students) {
-    localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(students));
+    return DatabaseManager.save(STORAGE_KEYS.STUDENTS, students);
   }
 
   static saveProjects(projects) {
-    localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
+    return DatabaseManager.save(STORAGE_KEYS.PROJECTS, projects);
+  }
+
+  static saveSessions(sessions) {
+    return DatabaseManager.save(STORAGE_KEYS.SUPERVISOR_SESSIONS, sessions);
   }
 
   static resetDatabase() {
-    localStorage.removeItem(STORAGE_KEYS.PROJECTS);
-    localStorage.removeItem(STORAGE_KEYS.STUDENTS);
-    localStorage.removeItem(STORAGE_KEYS.ATTENDANCE);
+    try {
+      Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
+    } catch (err) {
+      console.warn('Could not clear stored data:', err);
+    }
     return {
       projects: DatabaseManager.getProjects(),
       students: DatabaseManager.getStudents(),
-      attendance: DatabaseManager.getAttendanceRecords()
+      attendance: DatabaseManager.getAttendanceRecords(),
+      sessions: DatabaseManager.getSessions()
     };
   }
 }
