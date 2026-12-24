@@ -293,12 +293,15 @@ body {
   z-index: 50;
   padding: 1rem;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, visibility 0.2s;
 }
 
 .modal-overlay.active {
   opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s ease; /* visible at once, so it can take focus */
   pointer-events: auto;
 }
 
@@ -360,6 +363,24 @@ body {
   to { transform: translateX(0); opacity: 1; }
 }
 
+.modal-content:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Print Styles for NAAC Transcript */
 @media print {
   body {
@@ -375,5 +396,28 @@ body {
   .card-base {
     border: none !important;
     box-shadow: none !important;
+  }
+
+  /* With the transcript open, print only the transcript */
+  body:has(#modal-transcript.active) #demo-app-container {
+    display: none !important;
+  }
+  .modal-overlay {
+    display: none;
+  }
+  .modal-overlay.active {
+    display: block;
+    position: static;
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+  .modal-overlay.active .modal-content {
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    border: none;
+    box-shadow: none;
+    transform: none;
   }
 }
