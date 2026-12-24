@@ -17,6 +17,7 @@ let appState = {
   currentStudentId: 'std-1',
   currentProjectId: 'proj-1',
   simulatedDistance: DEFAULT_DISTANCE_METERS,
+  gpsAccuracy: null, // metres, only while the distance above comes from the device
   supervisorToken: '',
   stationKey: undefined, // undefined = the shared demo key in core.js
   projects: [],
@@ -47,7 +48,7 @@ function initData() {
   appState.attendance = window.CivicTrackDB.getAttendanceRecords();
   appState.sessions = window.CivicTrackDB.getSessions().map(session =>
     session.elapsedMs ? { ...session, startedAt: Date.now() - session.elapsedMs } : session);
-  appState.simulatedDistance = currentSession()?.distanceMeters ?? DEFAULT_DISTANCE_METERS;
+  useSessionDistance();
 
   // Populate student selector in Student Portal
   const studentSelect = document.getElementById('student-selector');
@@ -84,6 +85,12 @@ function currentStudent() {
 
 function currentSession() {
   return appState.sessions.find(s => s.studentId === currentStudent().id) || null;
+}
+
+/** Starts from the running session's distance, or else the simulated default. */
+function useSessionDistance() {
+  appState.simulatedDistance = currentSession()?.distanceMeters ?? DEFAULT_DISTANCE_METERS;
+  appState.gpsAccuracy = null;
 }
 
 /** The site the current student is checked in at, or else is assigned to. */
@@ -698,13 +705,16 @@ function renderStudentPortal() {
 
 function changeStudentProfile(studentId) {
   appState.currentStudentId = studentId;
-  appState.simulatedDistance = currentSession()?.distanceMeters ?? DEFAULT_DISTANCE_METERS;
+  useSessionDistance();
   renderStudentPortal();
   showToast(`Switched view to ${currentStudent().name}`, 'info');
 }
 
-function updateGeofenceSimulation(distance) {
-  appState.simulatedDistance = parseInt(distance, 10);
+function updateGeofenceSimulation(distance, gpsAccuracy = null) {
+  const meters = parseInt(distance, 10);
+  // Drawing the same distance again does not turn a GPS reading into a simulated one
+  if (gpsAccuracy !== null || meters !== appState.simulatedDistance) appState.gpsAccuracy = gpsAccuracy;
+  appState.simulatedDistance = meters;
   const slider = document.getElementById('geofence-slider');
   const display = document.getElementById('slider-distance-display');
   const perimeterLabel = document.getElementById('slider-perimeter-label');
@@ -713,20 +723,26 @@ function updateGeofenceSimulation(distance) {
 
   const radius = currentSite().geofenceRadiusMeters;
   const isInside = appState.simulatedDistance <= radius;
-  const meters = appState.simulatedDistance.toLocaleString();
+  const metersText = meters.toLocaleString();
 
   if (slider) slider.value = appState.simulatedDistance;
-  if (display) display.innerText = `${meters} meters`;
+  if (display) display.innerText = `${metersText} meters`;
   if (perimeterLabel) perimeterLabel.innerText = `${radius}m (Site Perimeter)`;
 
   if (pill) {
     if (isInside) {
       pill.className = 'badge badge-verified';
-      pill.innerText = `● Inside Site Boundary (${meters}m)`;
+      pill.innerText = `● Inside Site Boundary (${metersText}m)`;
     } else {
       pill.className = 'badge badge-flagged';
-      pill.innerText = `⚠ Outside Perimeter (${meters}m)`;
+      pill.innerText = `⚠ Outside Perimeter (${metersText}m)`;
     }
+  }
+
+  const gpsStatus = document.getElementById('gps-status');
+  if (gpsStatus) {
+    gpsStatus.innerText = appState.gpsAccuracy === null
+      ? 'Field GPS: Simulated' : `Field GPS: Online (±${appState.gpsAccuracy}m)`;
   }
 
   // Position student marker on radar based on distance
@@ -749,9 +765,7 @@ function measureDeviceDistance() {
     ({ coords }) => {
       const site = currentSite();
       const distance = Core.distanceMeters({ lat: coords.latitude, lng: coords.longitude }, site.coordinates);
-      updateGeofenceSimulation(Math.round(distance));
-      const gpsStatus = document.getElementById('gps-status');
-      if (gpsStatus) gpsStatus.innerText = `Field GPS: Online (±${Math.round(coords.accuracy)}m)`;
+      updateGeofenceSimulation(Math.round(distance), Math.round(coords.accuracy));
       showToast(`You are ${Math.round(distance).toLocaleString()}m from ${site.locationName}`, 'info');
     },
     () => showToast('Location access denied or unavailable. Use the slider instead.', 'warning'),

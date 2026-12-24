@@ -135,6 +135,29 @@ test("each site's own geofence radius decides, not a fixed 150 m", () => {
   assert.equal(t.state.attendance[0].verificationStatus, 'pending');
 });
 
+test('the GPS status says "online" only while the distance comes from the device', () => {
+  const t = startApp();
+  const status = () => t.el('gps-status').innerText;
+  const site = t.state.projects[0].coordinates;
+  const measure = () => {
+    t.app.navigator.geolocation = {
+      getCurrentPosition: done => done({ coords: { latitude: site.lat, longitude: site.lng, accuracy: 7.4 } })
+    };
+    t.app.measureDeviceDistance();
+  };
+  t.app.changeStudentProfile('std-1');
+  assert.equal(status(), 'Field GPS: Simulated');
+  measure();
+  assert.equal(t.state.simulatedDistance, 0);
+  t.app.switchView('student');
+  assert.equal(status(), 'Field GPS: Online (±7m)');
+  t.app.updateGeofenceSimulation('60');
+  assert.equal(status(), 'Field GPS: Simulated');
+  measure();
+  t.app.changeStudentProfile('std-4');
+  assert.equal(status(), 'Field GPS: Simulated');
+});
+
 test('moving back inside before check-out does not clear an out-of-bounds check-in', () => {
   const t = startApp();
   checkIn(t, 'std-3', 400);

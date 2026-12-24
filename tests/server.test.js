@@ -7,7 +7,10 @@ let server;
 before(() => new Promise(resolve => {
   server = http.createServer(handleRequest).listen(0, '127.0.0.1', resolve);
 }));
-after(() => server.close());
+after(() => {
+  server.close();
+  server.closeAllConnections();
+});
 
 // http.request is used instead of fetch because fetch normalises "/../" away.
 function request(path, method = 'GET') {
@@ -18,6 +21,8 @@ function request(path, method = 'GET') {
       res.on('data', chunk => { body += chunk; });
       res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body }));
     });
+    // A crash in the handler leaves the request open, so fail instead of hanging
+    req.setTimeout(5000, () => req.destroy(new Error(`no response for ${path}`)));
     req.on('error', reject);
     req.end();
   });
