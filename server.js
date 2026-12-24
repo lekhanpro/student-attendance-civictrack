@@ -23,45 +23,105 @@ const MIME_TYPES = {
   '.tex': 'text/plain; charset=utf-8'
 };
 
-function createServerOnPort(port) {
-  const server = http.createServer((req, res) => {
-    let reqUrl = req.url.split('?')[0];
-    if (reqUrl === '/') reqUrl = '/index.html';
+function sendErrorPage(res, status, title, detail, headOnly) {
+  res.writeHead(status, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'X-Content-Type-Options': 'nosniff'
+  });
+  res.end(headOnly ? undefined : `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>${status} ${title}</title></head>
+<body style="font-family: sans-serif; padding: 40px; text-align: center;">
+  <h2>${status} - ${title}</h2>
+  <p>${detail}</p>
+  <a href="/" style="color: #047857; text-decoration: none; font-weight: bold;">&larr; Return to CivicTrack Home</a>
+</body>
+</html>`);
+}
 
-    // Normalize path to prevent directory traversal
-    const safePath = path.normalize(decodeURIComponent(reqUrl)).replace(/^(\.\.[\/\\])+/, '');
-    const filePath = path.join(BASE_DIR, safePath);
+/**
+ * Map a request URL to a file inside BASE_DIR.
+ * Returns null for anything that must not be served: malformed escapes, null
+ * bytes, paths outside the site and dotfiles such as .git.
+ */
+function resolveRequestPath(reqUrl) {
+  let pathname;
+  try {
+    pathname = decodeURIComponent(reqUrl.split(/[?#]/)[0]);
+  } catch {
+    return null;
+  }
+  if (pathname.includes('\0')) return null;
+  if (pathname.endsWith('/')) pathname += 'index.html';
 
-    fs.stat(filePath, (err, stats) => {
-      if (err || !stats.isFile()) {
-        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end(`
-          <!DOCTYPE html>
-          <html>
-          <head><title>404 Not Found</title></head>
-          <body style="font-family: sans-serif; padding: 40px; text-align: center;">
-            <h2>404 - Page Not Found</h2>
-            <p>The file <code>${reqUrl}</code> could not be located.</p>
-            <a href="/" style="color: #059669; text-decoration: none; font-weight: bold;">&larr; Return to CivicTrack Home</a>
-          </body>
-          </html>
-        `);
-        return;
-      }
+  const filePath = path.join(BASE_DIR, pathname);
+  const relative = path.relative(BASE_DIR, filePath);
+  if (relative.startsWith('..') || path.isAbsolute(relative)) return null;
+  if (relative.split(path.sep).some(part => part.startsWith('.'))) return null;
+  return filePath;
+}
 
-      const ext = path.extname(filePath).toLowerCase();
-      const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-
-      res.writeHead(200, {
-        'Content-Type': contentType,
-        'Cache-Control': 'no-cache',
-        'Access-Control-Allow-Origin': '*'
-      });
-
-      const readStream = fs.createReadStream(filePath);
-      readStream.pipe(res);
+function findFile(filePath, callback) {
+  fs.stat(filePath, (err, stats) => {
+    if (!err && stats.isFile()) return callback(filePath, stats);
+    // Same behaviour as "cleanUrls" on Vercel: /synopsis serves synopsis.html
+    if (path.extname(filePath)) return callback(null);
+    const htmlPath = `${filePath}.html`;
+    fs.stat(htmlPath, (htmlErr, htmlStats) => {
+      if (!htmlErr && htmlStats.isFile()) callback(htmlPath, htmlStats);
+      else callback(null);
     });
   });
+}
+
+function handleRequest(req, res) {
+  const headOnly = req.method === 'HEAD';
+  if (req.method !== 'GET' && !headOnly) {
+    res.setHeader('Allow', 'GET, HEAD');
+    sendErrorPage(res, 405, 'Method Not Allowed', 'This server only serves static files.');
+    return;
+  }
+
+  const requested = resolveRequestPath(req.url);
+  if (!requested) {
+    sendErrorPage(res, 404, 'Page Not Found', 'The requested file could not be located.', headOnly);
+    return;
+  }
+
+  findFile(requested, (filePath, stats) => {
+    if (!filePath) {
+      sendErrorPage(res, 404, 'Page Not Found', 'The requested file could not be located.', headOnly);
+      return;
+    }
+
+    const headers = {
+      'Content-Type': MIME_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream',
+      'Content-Length': stats.size,
+      'Cache-Control': 'no-cache',
+      'X-Content-Type-Options': 'nosniff'
+    };
+    if (headOnly) {
+      res.writeHead(200, headers);
+      res.end();
+      return;
+    }
+
+    const readStream = fs.createReadStream(filePath);
+    readStream.on('open', () => {
+      res.writeHead(200, headers);
+      readStream.pipe(res);
+    });
+    readStream.on('error', (err) => {
+      console.error('Read error:', err.message);
+      if (res.headersSent) res.destroy();
+      else sendErrorPage(res, 500, 'Server Error', 'The file could not be read.');
+    });
+    res.on('close', () => readStream.destroy());
+  });
+}
+
+function createServerOnPort(port) {
+  const server = http.createServer(handleRequest);
 
   server.on('error', (err) => {
     if (err.code === 'EADDRINUSE') {
@@ -69,6 +129,7 @@ function createServerOnPort(port) {
       createServerOnPort(port + 1);
     } else {
       console.error('Server error:', err);
+      process.exitCode = 1;
     }
   });
 
@@ -81,4 +142,6 @@ function createServerOnPort(port) {
   });
 }
 
-createServerOnPort(DEFAULT_PORT);
+if (require.main === module) createServerOnPort(DEFAULT_PORT);
+
+module.exports = { handleRequest, resolveRequestPath };
